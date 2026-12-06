@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Gateway — On-Browser Local Media Anonymizer | Strip EXIF & Blur Faces</title>
+    <meta name="description" content="Free, 100% client-side photo anonymizer: strip EXIF/GPS location metadata, blur faces, and add privacy watermarks directly in your browser with zero server uploads. Completely offline-capable.">
+    <meta name="keywords" content="strip EXIF, remove GPS from photo, blur faces online, client side photo privacy, metadata remover, image scrubber, offline privacy tool, EXIF cleaner">
+    <meta name="author" content="Privacy Gateway">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://privacy.axnomad.com/">
+    <meta name="theme-color" content="#090d16">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- Open Graph / Facebook / LinkedIn / Discord -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://privacy.axnomad.com/">
+    <meta property="og:title" content="Privacy Gateway — On-Browser Local Media Anonymizer">
+    <meta property="og:description" content="Strip EXIF/GPS metadata, blur faces, and anonymize photos directly in your browser. 100% client-side, zero server uploads.">
+    <meta property="og:image" content="https://privacy.axnomad.com/og-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Privacy Gateway - On-Browser Local Media Anonymizer">
+    <meta property="og:site_name" content="Privacy Gateway">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://privacy.axnomad.com/">
+    <meta name="twitter:title" content="Privacy Gateway — On-Browser Local Media Anonymizer">
+    <meta name="twitter:description" content="Strip EXIF/GPS metadata and blur faces directly in your browser with zero server uploads. 100% client-side.">
+    <meta name="twitter:image" content="https://privacy.axnomad.com/og-preview.png">
+
+    <!-- Structured Data (JSON-LD) for Google Rich Snippets -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "@id": "https://privacy.axnomad.com/#webapp",
+          "name": "Privacy Gateway",
+          "url": "https://privacy.axnomad.com/",
+          "description": "On-browser client-side photo anonymizer that strips EXIF/GPS metadata, blurs faces, and removes sensitive tracking tags without uploading to any server.",
+          "applicationCategory": "MultimediaApplication",
+          "operatingSystem": "All",
+          "browserRequirements": "Requires JavaScript. Requires HTML5 Canvas.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "100% Client-Side Processing",
+            "Zero Server Uploads",
+            "Binary EXIF & GPS Location Scrubbing",
+            "Interactive Face & Sensitive Area Blurring",
+            "Custom Anti-Scrape Watermarking",
+            "Offline Capable Sandbox"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://privacy.axnomad.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Are my photos uploaded to any server or cloud?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Privacy Gateway executes 100% locally in your web browser memory using HTML5 Canvas and TypedArrays. Not a single byte of your photos or metadata is ever transmitted to a server."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use Privacy Gateway without an internet connection?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Once the page is loaded, you can disconnect your Wi-Fi or go offline. All media processing, metadata stripping, and blurring algorithms run completely offline."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What metadata tags does Privacy Gateway remove?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It removes EXIF, GPS location coordinates, altitude, camera manufacturer, camera model, lens serial number, capture timestamps, software signatures, and IPTC/TIFF tags."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <!-- Premium Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Security & Offline Banner -->
+    <div id="security-banner" class="security-banner">
+        <span class="pulse-icon secure-indicator"></span>
+        <span id="banner-text">100% PRIVATE & OFFLINE-READY — No Server Uploads</span>
+    </div>
+
+    <div class="app-container">
+        <!-- Hero Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <svg class="header-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 17V11" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 8H12.01" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1"/>
+                            <stop offset="1" stop-color="#0ea5e9"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="logo-text">
+                    <h1>Privacy<span class="gradient-text">Gateway</span></h1>
+                    <p class="tagline">Local Browser Anonymizer</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-header-action" id="btn-feedback" title="Send Feedback">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="action-icon">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>Feedback</span>
+                </button>
+                <button class="btn btn-header-action" id="btn-share-app" title="Share Privacy Gateway">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="action-icon">
+                        <circle cx="18" cy="5" r="3"/>
+                        <circle cx="6" cy="12" r="3"/>
+                        <circle cx="18" cy="19" r="3"/>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                    </svg>
+                    <span>Share Tool</span>
+                </button>
+                <div class="network-badge" id="network-badge">
+                    <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                        <path d="M8.5 16.55a5 5 0 0 1 7 0"/>
+                        <circle cx="12" cy="20" r="1"/>
+                    </svg>
+                    <span id="network-type">Secure Sandbox</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Mobile Apps Announcement Banner -->
+        <div class="apps-coming-soon-banner">
+            <div class="banner-badge-group">
+                <span class="device-sparkle">📱</span>
+                <span class="badge-title">Apps Coming Soon</span>
+            </div>
+            <div class="banner-body">
+                <strong>Privacy Gateway for iOS & Android</strong> with one-tap system Share Extension support is currently in development.
+            </div>
+            <div class="platform-chips">
+                <span class="platform-chip" title="Apple iOS App with Photos Extension">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="chip-icon">
+                        <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.63 1.35-.57.65-1.07 1.72-.94 2.74 1.01.08 2.03-.49 2.65-1.24z"/>
+                    </svg>
+                    iOS App Store
+                </span>
+                <span class="platform-chip" title="Android Google Play App">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="chip-icon">
+                        <path d="M3.6 2.3A1.5 1.5 0 0 0 3 3.6v16.8a1.5 1.5 0 0 0 .6 1.3l9.8-9.8L3.6 2.3zm1.4-1 10.1 5.8-2.6 2.6-7.5-8.4zm0 21.4 7.5-8.4 2.6 2.6-10.1 5.8zm11.2-7 2.7-1.6c.9-.5.9-1.4 0-1.9l-2.7-1.6-2.5 2.5 2.5 2.6z"/>
+                    </svg>
+                    Google Play
+                </span>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            
+            <!-- LEFT COLUMN: Controls & Import -->
+            <section class="control-panel">
+                
+                <!-- File Drop Zone -->
+                <div class="glass-card dropzone-card">
+                    <div class="drop-zone" id="drop-zone">
+                        <input type="file" id="file-input" accept="image/jpeg, image/png" style="display: none;">
+                        <div class="drop-zone-content">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <h3>Import Media File</h3>
+                            <p>Drag & drop your photo here, or <span class="browse-link">browse system files</span></p>
+                            <span class="file-limits">Supports JPEG, JPG, PNG • Max 50MB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Configuration Panel -->
+                <div class="glass-card settings-card">
+                    <h2 class="section-title">
+                        <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                        Anonymization Settings
+                    </h2>
+
+                    <!-- Stripping Toggles -->
+                    <div class="settings-group">
+                        <h3>Metadata to Scrub</h3>
+                        <label class="toggle-control">
+                            <span class="toggle-label">
+                                <span class="primary-lbl">Scrub Location / GPS Data</span>
+                                <span class="sub-lbl">Removes latitude, longitude, and altitude logs.</span>
+                            </span>
+                            <input type="checkbox" id="cfg-strip-gps" checked>
+                            <span class="toggle-switch"></span>
+                        </label>
+                        <label class="toggle-control">
+                            <span class="toggle-label">
+                                <span class="primary-lbl">Scrub EXIF & Technical Info</span>
+                                <span class="sub-lbl">Removes shutter speed, ISO, aperture, and lens models.</span>
+                            </span>
+                            <input type="checkbox" id="cfg-strip-exif" checked>
+                            <span class="toggle-switch"></span>
+                        </label>
+                        <label class="toggle-control">
+                            <span class="toggle-label">
+                                <span class="primary-lbl">Scrub Camera Make & Model</span>
+                                <span class="sub-lbl">Removes hardware identifiers and manufacturer tags.</span>
+                            </span>
+                            <input type="checkbox" id="cfg-strip-tiff" checked>
+                            <span class="toggle-switch"></span>
+                        </label>
+                        <label class="toggle-control">
+                            <span class="toggle-label">
+                                <span class="primary-lbl">Scrub Text/Copyright (IPTC)</span>
+                                <span class="sub-lbl">Removes keywords, copyright notices, and software tags.</span>
+                            </span>
+                            <input type="checkbox" id="cfg-strip-iptc" checked>
+                            <span class="toggle-switch"></span>
+                        </label>
+                    </div>
+
+                    <!-- Face Blurring Settings -->
+                    <div class="settings-group border-top">
+                        <label class="toggle-control">
+                            <span class="toggle-label">
+                                <span class="primary-lbl">Enable Face Blurring Workspace</span>
+                                <span class="sub-lbl">Interactively mask and blur faces directly on-image.</span>
+                            </span>
+                            <input type="checkbox" id="cfg-blur-enabled">
+                            <span class="toggle-switch"></span>
+                        </label>
+                        
+                        <div class="slider-drawer" id="blur-controls-drawer" style="display: none;">
+                            <div class="slider-control">
+                                <div class="slider-header">
+                                    <span>Blur Brush Radius</span>
+                                    <span id="val-blur-radius">25px</span>
+                                </div>
+                                <input type="range" id="cfg-blur-radius" min="10" max="60" value="25">
+                            </div>
+                            <div class="slider-control">
+                                <div class="slider-header">
+                                    <span>Blur Intensity</span>
+                                    <span id="val-blur-intensity">20px</span>
+                                </div>
+                                <input type="range" id="cfg-blur-intensity" min="5" max="40" value="20">
+                            </div>
+                            <p class="interactive-tip">💡 <strong>Interactive Blur Tool Active:</strong> Click or drag on the preview image to paint highly secure blurred nodes over sensitive faces.</p>
+                        </div>
+                    </div>
+
+                    <!-- Watermark Settings -->
+                    <div class="settings-group border-top">
+                        <label class="toggle-control">
+                            <span class="toggle-label">
+                                <span class="primary-lbl">Apply Secure Watermark</span>
+                                <span class="sub-lbl">Adds a semi-transparent text seal over the cleaned image.</span>
+                            </span>
+                            <input type="checkbox" id="cfg-watermark-enabled">
+                            <span class="toggle-switch"></span>
+                        </label>
+                        
+                        <div class="slider-drawer" id="watermark-controls-drawer" style="display: none;">
+                            <div class="input-control">
+                                <label for="cfg-watermark-text">Watermark Text</label>
+                                <input type="text" id="cfg-watermark-text" value="Privacy Gateway" placeholder="Enter custom watermark text">
+                            </div>
+                            <div class="slider-control">
+                                <div class="slider-header">
+                                    <span>Watermark Opacity</span>
+                                    <span id="val-watermark-opacity">30%</span>
+                                </div>
+                                <input type="range" id="cfg-watermark-opacity" min="10" max="80" value="30" step="5">
+                            </div>
+                            <div class="input-control">
+                                <label for="cfg-watermark-pos">Watermark Anchor Position</label>
+                                <select id="cfg-watermark-pos">
+                                    <option value="bottomRight">Bottom Right</option>
+                                    <option value="bottomLeft">Bottom Left</option>
+                                    <option value="topRight">Top Right</option>
+                                    <option value="topLeft">Top Left</option>
+                                    <option value="center">Center</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Output Properties -->
+                    <div class="settings-group border-top">
+                        <h3>Export Configuration</h3>
+                        <div class="input-row">
+                            <div class="input-control flex-1">
+                                <label for="cfg-file-prefix">File Prefix</label>
+                                <input type="text" id="cfg-file-prefix" value="Cleaned_" placeholder="e.g. Cleaned_">
+                            </div>
+                            <div class="slider-control flex-2">
+                                <div class="slider-header">
+                                    <span>JPEG Quality</span>
+                                    <span id="val-image-quality">95%</span>
+                                </div>
+                                <input type="range" id="cfg-image-quality" min="50" max="100" value="95">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Visualization & Comparison -->
+            <section class="visualizer-panel">
+                
+                <!-- Dashboard Welcome State -->
+                <div class="glass-card welcome-card" id="welcome-state">
+                    <div class="welcome-container">
+                        <div class="radar-scan">
+                            <div class="radar-ring ring1"></div>
+                            <div class="radar-ring ring2"></div>
+                            <div class="radar-ring ring3"></div>
+                            <svg class="secure-icon-glow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z"/>
+                                <path d="M9 11L11 13L15 9" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h2>Ready for Local Import</h2>
+                        <p>All operations take place instantly in browser RAM memory. Nothing is ever saved to the cloud, fully protecting your media's privacy.</p>
+                        <div class="demo-buttons">
+                            <button id="btn-load-demo" class="btn btn-secondary">Load Demo File with Metadata</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Workspace (Visible after image load) -->
+                <div class="analysis-container" id="analysis-workspace" style="display: none;">
+                    
+                    <!-- Side-by-Side Comparison Grid -->
+                    <div class="workspace-comparisons">
+                        
+                        <!-- BEFORE VIEWPORT -->
+                        <div class="glass-card image-card before-card">
+                            <div class="card-indicator red-glow">BEFORE PROCESSING</div>
+                            <div class="image-wrapper" id="before-wrapper">
+                                <img id="img-before" class="media-display" src="" alt="Original Image">
+                                <div class="loading-overlay" id="processing-loader">
+                                    <div class="spinner"></div>
+                                    <span>Processing Image Assets...</span>
+                                </div>
+                            </div>
+                            <div class="score-card-section">
+                                <div class="compact-score-badge text-red" id="badge-before-score">Risk: High</div>
+                                <span class="file-meta-lbl" id="original-file-details">original.jpg • 2.4 MB</span>
+                            </div>
+                        </div>
+
+                        <!-- AFTER VIEWPORT -->
+                        <div class="glass-card image-card after-card">
+                            <div class="card-indicator green-glow">AFTER SCRUBBING</div>
+                            <div class="image-wrapper blur-target-wrapper" id="after-wrapper">
+                                <!-- Interactive canvas overlays the preview img -->
+                                <canvas id="canvas-interactive" class="media-display" style="display: none;"></canvas>
+                                <img id="img-after" class="media-display" src="" alt="Scrubbed Image Preview">
+                            </div>
+                            <div class="score-card-section">
+                                <div class="compact-score-badge text-green" id="badge-after-score">Cleaned</div>
+                                <span class="file-meta-lbl" id="cleaned-file-details">Cleaned_original.jpg</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Privacy Analytics Dashboard -->
+                    <div class="glass-card analytics-card">
+                        <div class="analytics-header">
+                            <h3 class="section-title">
+                                <svg class="title-icon text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                                    <path d="M12 6v6l4 2"/>
+                                </svg>
+                                Privacy Audit & Metadata Breakdown
+                            </h3>
+                            <div class="score-delta" id="score-delta-badge">-100% Risk</div>
+                        </div>
+
+                        <div class="analytics-grid">
+                            
+                            <!-- Gauge Meter Panel -->
+                            <div class="gauge-panel">
+                                <div class="gauge-comparison">
+                                    <!-- Before Gauge -->
+                                    <div class="gauge-wrapper">
+                                        <div class="svg-container">
+                                            <svg class="score-svg" viewBox="0 0 100 100">
+                                                <circle class="ring-bg" cx="50" cy="50" r="40" stroke-width="6"/>
+                                                <circle id="gauge-ring-before" class="ring-val score-red" cx="50" cy="50" r="40" stroke-width="6" stroke-dasharray="251" stroke-dashoffset="251"/>
+                                            </svg>
+                                            <div class="gauge-label-content">
+                                                <span class="gauge-score-num text-red" id="score-txt-before">0</span>
+                                                <span class="gauge-sub">Risk Score</span>
+                                            </div>
+                                        </div>
+                                        <div class="gauge-title">Original File</div>
+                                    </div>
+                                    
+                                    <div class="gauge-arrow">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3">
+                                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+
+                                    <!-- After Gauge -->
+                                    <div class="gauge-wrapper">
+                                        <div class="svg-container">
+                                            <svg class="score-svg" viewBox="0 0 100 100">
+                                                <circle class="ring-bg" cx="50" cy="50" r="40" stroke-width="6"/>
+                                                <circle id="gauge-ring-after" class="ring-val score-green" cx="50" cy="50" r="40" stroke-width="6" stroke-dasharray="251" stroke-dashoffset="251"/>
+                                            </svg>
+                                            <div class="gauge-label-content">
+                                                <span class="gauge-score-num text-green" id="score-txt-after">0</span>
+                                                <span class="gauge-sub">Cleaned</span>
+                                            </div>
+                                        </div>
+                                        <div class="gauge-title">Anonymized</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Metadata Dictionary Accordion -->
+                            <div class="metadata-accordion">
+                                
+                                <!-- GPS Category -->
+                                <div class="accordion-item" id="meta-cat-location">
+                                    <div class="accordion-header">
+                                        <span class="item-title">
+                                            <svg class="cat-icon text-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"/><circle cx="12" cy="10" r="3"/></svg>
+                                            GPS Location Data
+                                        </span>
+                                        <span class="item-alert badge-red" id="alert-gps">Coordinates Found</span>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="tag-row" id="tags-gps">
+                                            <!-- gps logs filled by JS -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Device Category -->
+                                <div class="accordion-item" id="meta-cat-device">
+                                    <div class="accordion-header">
+                                        <span class="item-title">
+                                            <svg class="cat-icon text-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                            Hardware / Camera Model
+                                        </span>
+                                        <span class="item-alert badge-yellow" id="alert-device">Identifiable make</span>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="tag-row" id="tags-device">
+                                            <!-- device logs filled by JS -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Timestamps Category -->
+                                <div class="accordion-item" id="meta-cat-timestamps">
+                                    <div class="accordion-header">
+                                        <span class="item-title">
+                                            <svg class="cat-icon text-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                            Timestamp Entries
+                                        </span>
+                                        <span class="item-alert badge-orange" id="alert-time">Date logged</span>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="tag-row" id="tags-time">
+                                            <!-- date logs filled by JS -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Camera Settings Category -->
+                                <div class="accordion-item" id="meta-cat-camera">
+                                    <div class="accordion-header">
+                                        <span class="item-title">
+                                            <svg class="cat-icon text-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                            Camera Sensor Settings
+                                        </span>
+                                        <span class="item-alert badge-blue" id="alert-camera">Aperture & ISO</span>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="tag-row" id="tags-camera">
+                                            <!-- settings logs filled by JS -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Action Controls Footer -->
+                        <div class="action-footer">
+                            <button class="btn btn-secondary" id="btn-cancel">Discard Media</button>
+                            <button class="btn btn-primary" id="btn-export">
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                                Download Private Media File
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Processed Library Gallery Section -->
+        <section class="gallery-section glass-card">
+            <div class="gallery-header">
+                <div class="title-with-desc">
+                    <h2>
+                        <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        Cleaned Library History
+                    </h2>
+                    <p>Processed items stored fully client-side on local session buffers.</p>
+                </div>
+                <div class="gallery-actions">
+                    <span class="stat-badge" id="library-stat">Items: 0 (0 MB)</span>
+                    <button class="btn btn-danger-link" id="btn-purge-library" style="display: none;">Delete All</button>
+                </div>
+            </div>
+            
+            <!-- Gallery Grid -->
+            <div class="gallery-empty-state" id="gallery-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="empty-icon">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                <p>No media files have been scrubbed in this session yet.</p>
+            </div>
+            
+            <div class="gallery-grid" id="gallery-items-grid" style="display: none;">
+                <!-- Dynamically filled by JS -->
+            </div>
+        </section>
+
+        <!-- SEO Educational & FAQ Section -->
+        <section class="seo-info-section glass-card">
+            <div class="seo-header">
+                <span class="seo-badge">Privacy First Engineering</span>
+                <h2>Why Clean Your Photos Before Sharing Online?</h2>
+                <p>Every digital photo holds hidden metadata that reveals your exact physical location, hardware serial numbers, and daily habits to algorithms, platforms, and strangers.</p>
+            </div>
+
+            <div class="seo-pillars-grid">
+                <div class="pillar-card">
+                    <div class="pillar-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </div>
+                    <h3>Eliminate GPS Coordinates</h3>
+                    <p>Smartphones automatically embed precise GPS latitude, longitude, and elevation into photos. Privacy Gateway wipes the entire EXIF GPS dictionary so no one can trace your home, workplace, or travel routes.</p>
+                </div>
+
+                <div class="pillar-card">
+                    <div class="pillar-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                        </svg>
+                    </div>
+                    <h3>Device Fingerprint Scrubbing</h3>
+                    <p>Camera manufacturer tags, sensor serial numbers, and firmware versions form a persistent hardware fingerprint. Scrubbing these tags prevents cross-site tracking across different forums and image boards.</p>
+                </div>
+
+                <div class="pillar-card">
+                    <div class="pillar-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                            <line x1="9" y1="9" x2="9.01" y2="9"/>
+                            <line x1="15" y1="9" x2="15.01" y2="9"/>
+                        </svg>
+                    </div>
+                    <h3>Face & License Plate Blurring</h3>
+                    <p>Apply real-time Gaussian blur circles directly onto detected faces, children, bystander likenesses, license plates, or credit card numbers before posting to Reddit, Craigslist, or social media.</p>
+                </div>
+
+                <div class="pillar-card">
+                    <div class="pillar-icon-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3>Zero Server Uploads</h3>
+                    <p>Unlike cloud scrubbers that store copies of your private photos on remote servers, Privacy Gateway compiles directly to HTML5 Canvas and local typed memory. Zero telemetry. Zero storage risks.</p>
+                </div>
+            </div>
+
+            <!-- SEO FAQ Accordion -->
+            <div class="faq-container">
+                <h3 class="faq-title">Frequently Asked Questions</h3>
+                <div class="faq-grid">
+                    <div class="faq-item">
+                        <h4 class="faq-q">Does Privacy Gateway upload my images to any server?</h4>
+                        <p class="faq-a">No. All analysis, metadata extraction, EXIF stripping, and face blurring run 100% inside your web browser’s JavaScript sandbox. You can verify this in your browser’s Developer Tools &rarr; Network tab.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h4 class="faq-q">Does it work offline?</h4>
+                        <p class="faq-a">Yes. Once you open the web application, you can disconnect your internet connection or turn on airplane mode. The application remains fully functional offline.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h4 class="faq-q">What file formats are supported?</h4>
+                        <p class="faq-a">Standard JPEG, JPG, and PNG images containing EXIF, GPS, TIFF, and IPTC metadata blocks are fully supported.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h4 class="faq-q">Where should I share this before posting?</h4>
+                        <p class="faq-a">Use Privacy Gateway whenever you sell items on marketplaces (Craigslist, Facebook Marketplace), post photos of your neighborhood or children on Reddit or Discord, or upload photos to public forums.</p>
+                    </div>
+                    <div class="faq-item">
+                        <h4 class="faq-q">Is there a mobile app?</h4>
+                        <p class="faq-a"><strong>Coming soon!</strong> Native iOS and Android apps with Apple Photos / Android system Share Extension integration are currently under development so you can scrub media directly from your phone's photo library before messaging or uploading.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Floating Toast Notification -->
+        <div id="toast-notification" class="toast-notification" role="alert" aria-live="polite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="toast-icon">
+                <path d="M20 6L9 17l-5-5"/>
+            </svg>
+            <span id="toast-message">Link copied to clipboard!</span>
+        </div>
+
+        <!-- Feedback Modal -->
+        <div id="feedback-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="feedback-title">
+            <div class="glass-card modal-container">
+                <div class="modal-header">
+                    <div class="modal-title-group">
+                        <div class="modal-icon-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="feedback-title">Share Your Feedback</h3>
+                            <p class="modal-subtitle">Help improve Privacy Gateway. No personal data collected.</p>
+                        </div>
+                    </div>
+                    <button class="modal-close-btn" id="btn-close-feedback" aria-label="Close feedback dialog">&times;</button>
+                </div>
+
+                <div class="modal-body">
+                    <label class="form-label">Category</label>
+                    <div class="category-selector">
+                        <button type="button" class="category-pill active" data-category="Feature Request">💡 Suggestion</button>
+                        <button type="button" class="category-pill" data-category="Bug Report">🐛 Bug Report</button>
+                        <button type="button" class="category-pill" data-category="General">💬 General</button>
+                    </div>
+
+                    <label for="feedback-text" class="form-label">Message</label>
+                    <textarea id="feedback-text" class="form-textarea" placeholder="Tell us what features you'd like, issues you hit, or thoughts on the mobile app..." rows="4"></textarea>
+
+                    <div class="privacy-note">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lock-icon">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                        </svg>
+                        <span>100% Client-Side: Handled via your local email app or copied to clipboard.</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="btn-copy-feedback">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                        Copy Feedback
+                    </button>
+                    <button class="btn btn-primary" id="btn-send-email">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px;">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                        Send Email
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p><strong>Privacy Gateway Web</strong> — High-Performance Sandboxed Client-Side Anonymizer. Zero network telemetry. MIT License.</p>
+                <p class="footer-apps-note">
+                    <span class="device-sparkle">📱</span> <strong>Mobile App Status:</strong> iOS (with Photos Share Extension) & Android apps coming soon to the App Store and Google Play.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Load the JavaScript core engine -->
+    <script src="app.js"></script>
+</body>
+</html>

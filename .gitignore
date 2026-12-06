@@ -1,0 +1,31 @@
+# Environment & Secrets
+.env
+.env.*
+*.env
+
+# Firebase & Hosting Config (local deployment only)
+.firebase/
+.firebaserc
+.firebaserc.local
+firebase.json
+firebase-debug.log*
+GoogleService-Info.plist
+
+# Studio Hub (separate site)
+hub/
+
+# macOS
+.DS_Store
+
+# Xcode / Apple development
+build/
+DerivedData/
+*.xcuserstate
+project.xcworkspace/xcuserdata/
+xcuserdata/
+
+# Logs & Python cache
+logs/
+*.log
+__pycache__/
+*.pyc

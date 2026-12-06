@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Privacy Gateway needs access to save cleaned photos and videos to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Privacy Gateway needs access to your photos so you can select media to clean.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Privacy Gateway uses the camera to capture photos for immediate metadata cleaning.</string>
+</dict>
+</plist>
